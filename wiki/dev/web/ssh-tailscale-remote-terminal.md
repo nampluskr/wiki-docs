@@ -150,7 +150,7 @@ Restart-Service sshd
 | --- | --- | --- |
 | ConnectBot | 무료, 인앱 결제 없음, 오픈소스(Apache-2.0) | 2026-11-16 태블릿에서 접속 확인. 2026-11-29 사용자 보고로 **한글 입력 지연이 심해 작업할 수 없어** Termux로 옮긴다. Termius와 같은 흐름(앱에서 Ed25519 생성 → 공개키 공유) |
 | Termius | Starter 무료(동기화는 Pro) | 2026-11 사용자의 무료 사용 기간이 끝나 ConnectBot으로 옮겼다. Starter 플랜 자체는 가격 페이지에 남아 있다(조사, 2026-11-16) |
-| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. 공식 README는 Play 판을 실험판으로 두고 F-Droid·GitHub 판을 안정판으로 권한다. 2026-11-29 사용자가 ConnectBot에서 옮겨 **Play 판부터 시험한다**(7.2절) |
+| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. 공식 README는 Play 판을 실험판으로 두고 F-Droid·GitHub 판을 안정판으로 권한다. 2026-11-29 사용자가 ConnectBot에서 옮겼다. **지금 쓰는 앱**(Play 판, 태블릿에서 접속 확인, 7.2절) |
 
 JuiceSSH는 Play 스토어에서 2025-12-11 내려갔고 마지막 릴리스가 2021-02라 쓰지 않는다(조사, 2026-11-16). 앱 메뉴 이름·키 형식은 버전마다 다르니 직접 확인한다.
 
@@ -198,7 +198,7 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
 
 ### 7.2 Termux(Play 판) 설치와 설정
 
-2026-11-29 웹 조사로 정리했고 **아직 시험하지 않았다**. 사용자는 Play 스토어 판을 먼저 시험한다. 폰·태블릿마다 키를 따로 만든다(4절).
+2026-11-29 웹 조사로 정리했고, 같은 날 **태블릿(`tab`)의 Play 판으로 1~7단계를 따라 데스크탑 접속까지 확인했다**(키 이름표 `tab-termux`). **(확인됨)**이 없는 줄은 조사 결과다. 폰·태블릿마다 키를 따로 만든다(4절).
 
 **Play 판에 대해 알아 둘 것** (조사)
 
@@ -221,10 +221,20 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
    ```
 
    이 설정은 "터치 키보드에 문제가 있을 때"용이고, 삼성 기기에서 Enter 전까지 글자가 안 보이는 경우를 위한 것이라는 설명이 있다. 자모가 나뉘는 문제에도 듣는지는 확인되지 않았다. 삼성 키보드와 Gboard를 비교해 본다.
-4. **키 만들기**: `ssh-keygen -t ed25519 -C "<기기>-termux"`(예: `phone-termux`, `tab-termux`). 암호문구를 건다.
-5. **공개키 보내기**: `termux-share ~/.ssh/id_ed25519.pub` → 공유 창에서 **Tailscale** → `desktop`. 안 되면 `termux-clipboard-set < ~/.ssh/id_ed25519.pub`으로 복사해 메모 앱에 붙여 공유한다. 줄 끝에 이름표(`-C` 값)가 있는지 데스크탑에서 확인한다.
-6. **데스크탑 등록**: 7.1절 4번 명령과 같다(관리자 PowerShell, `administrators_authorized_keys`). 받은 파일 이름만 바꾼다.
-7. **접속 설정**: Termux의 `~/.ssh/config`에 8절 예시처럼 `Host desktop`(`HostName desktop.<tailnet>.ts.net`, `User <user>`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`, `ServerAliveInterval 30`)을 적는다 → `ssh desktop`. 첫 접속의 지문은 8절대로 대조한다.
+4. **키 만들기** **(확인됨)**: `ssh-keygen -t ed25519 -C "<기기>-termux"`(예: `phone-termux`, `tab-termux`). 암호문구를 건다.
+   - **저장 위치를 물으면 아무것도 치지 말고 Enter**. 여기에 이름을 넣으면 키가 `~/.ssh/id_ed25519`가 아닌 곳에 생긴다. 처음 시도에서 `~/.ssh`에 `pkg install openssh`가 만든 빈 `authorized_keys`만 있고 키가 없어 다시 만들었다. 확인: `ls -la ~/.ssh`에 `id_ed25519`, `id_ed25519.pub` 두 파일.
+5. **공개키 보내기** **(확인됨)**: `termux-share`로는 안 됐다. 공유 창에 **Tailscale이 없고 Termux만** 보였고, Termux를 고르면 Termux 안의 `~/downloads`로 받아질 뿐이다. 공용 폴더에 복사한 뒤 파일 앱에서 공유했다.
+
+   ```bash
+   termux-setup-storage                     # 저장소 권한 허용
+   cp ~/.ssh/id_ed25519.pub /sdcard/Download/tab-termux.pub
+   ```
+
+   삼성 **내 파일** → 다운로드 → `tab-termux.pub` 길게 누르기 → 공유 → **Tailscale** → `desktop`. 데스크탑 `Downloads`에 **`tab-termux.pub` 그 이름 그대로, 이름표 `tab-termux`가 붙은 한 줄**(92바이트)로 도착했다. 개인키 `id_ed25519`는 복사하지 않는다. 클립보드(`termux-clipboard-set < ~/.ssh/id_ed25519.pub` → 메모 앱 공유)는 시험하지 않았다.
+6. **데스크탑 등록** **(확인됨)**: 7.1절 4번 명령과 같다(관리자 PowerShell, `administrators_authorized_keys`). 받은 파일 이름만 `tab-termux.pub`으로 바꾼다. 이름표가 있으므로 덧붙이지 않는다.
+7. **접속** **(확인됨: 접속)**: 키가 기본 위치에 있으면 설정 파일 없이 `ssh <user>@desktop.<tailnet>.ts.net` 한 줄로 된다. 줄이려면 `~/.ssh/config`에 8절 예시처럼 `Host desktop`(`HostName desktop.<tailnet>.ts.net`, `User <user>`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`, `ServerAliveInterval 30`)을 적고 `chmod 600 ~/.ssh/config` → `ssh desktop`. 첫 접속의 지문은 8절대로 대조한다.
+   - 태블릿에서 여러 줄을 치기 어려우면 데스크탑에서 설정 파일을 만들어 `tailscale file cp <파일> tab:`로 보내고 Termux에서 `cp /sdcard/Download/<파일> ~/.ssh/config`. 2026-11-29에는 태블릿이 응답하지 않아(`tab is not replying`) 전송이 끝나지 않았다. 받는 쪽 Tailscale 앱이 깨어 있어야 하는 것으로 보인다(추정).
+   - 이 단계의 명령은 **태블릿 Termux**에 넣는다. 데스크탑 PowerShell에 붙여 넣으면 `<<'EOF'`에서 `리디렉션 연산자 뒤에 파일 사양이 없습니다` 오류가 난다(바뀐 것은 없었다).
 8. **특수키**: `~/.termux/termux.properties`에 넣고 `termux-reload-settings`.
 
    ```text
@@ -235,7 +245,8 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
 
 Termux에서 아직 확인하지 않은 것(조사, 2026-11-29):
 - **원격 쪽 한글**: Termux → Windows OpenSSH → `cmd.exe`에서 Claude Code를 쓸 때 음절 사이에 `?` 같은 글자가 끼는 보고가 있다. `enforce-char-based-input`을 바꿔도 그대로였다고 한다. Termux가 아니라 원격 프로그램 쪽 문제일 수 있다. 이 구성의 기본 셸은 PowerShell이다(3절).
-- Play 판에서 `termux-wake-lock`이 되는지, `termux-share`로 `~/.ssh` 안의 파일을 공유할 수 있는지.
+- Play 판에서 `termux-wake-lock`이 되는지. 특수키 줄(8단계)과 백그라운드 유지(9단계). 폰에서의 설정.
+- 태블릿의 `tab-connectbot` 키 줄은 아직 데스크탑에 남아 있다. Termux를 며칠 써 보고 지운다(7.1절 8번).
 
 다른 후보(ZestSSH, Termphin, Shellwave, SSHBorg 등)와 네 에이전트의 비교는 [안드로이드 SSH 앱 조사](../../../raw/web/261116-android-ssh-client-research/COMPARE.md)에 있다.
 
