@@ -4,7 +4,12 @@ sources:
   - raw/web/261101-ssh-tailscale-remote-terminal-guide/ssh-tailscale-remote-terminal-guide.md
   - specs/v0.2/PROGRESS.md
   - raw/web/261116-android-ssh-client-research/COMPARE.md
-updated: 2026-11-16
+  - https://github.com/termux/termux-app (2026-11-29)
+  - https://github.com/termux/termux-app/releases (2026-11-29)
+  - https://github.com/termux-play-store/termux-apps/releases (2026-11-29)
+  - https://mobile-coding-hub.github.io/termux/customisation/extra_keys (2026-11-29)
+  - https://claudeissues.com/issue/77009-korean-hangul-ime-composition-inserts-stray-characters-e-g-across-cli-tui-and-ag (2026-11-29)
+updated: 2026-11-29
 tags: [ssh, openssh, tailscale, windows, android, remote]
 status: draft
 ---
@@ -143,9 +148,9 @@ Restart-Service sshd
 
 | 앱 | 가격 | 추천 대상 |
 | --- | --- | --- |
-| ConnectBot | 무료, 인앱 결제 없음, 오픈소스(Apache-2.0) | **지금 쓰는 앱**(2026-11-16 태블릿). Termius와 같은 흐름(앱에서 Ed25519 생성 → 공개키 공유) |
+| ConnectBot | 무료, 인앱 결제 없음, 오픈소스(Apache-2.0) | 2026-11-16 태블릿에서 접속 확인. 2026-11-29 사용자 보고로 **한글 입력 지연이 심해 작업할 수 없어** Termux로 옮긴다. Termius와 같은 흐름(앱에서 Ed25519 생성 → 공개키 공유) |
 | Termius | Starter 무료(동기화는 Pro) | 2026-11 사용자의 무료 사용 기간이 끝나 ConnectBot으로 옮겼다. Starter 플랜 자체는 가격 페이지에 남아 있다(조사, 2026-11-16) |
-| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. Play 판은 실험판이라 F-Droid·GitHub 판을 쓴다 |
+| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. 공식 README는 Play 판을 실험판으로 두고 F-Droid·GitHub 판을 안정판으로 권한다. 2026-11-29 사용자가 ConnectBot에서 옮겨 **Play 판부터 시험한다**(7.2절) |
 
 JuiceSSH는 Play 스토어에서 2025-12-11 내려갔고 마지막 릴리스가 2021-02라 쓰지 않는다(조사, 2026-11-16). 앱 메뉴 이름·키 형식은 버전마다 다르니 직접 확인한다.
 
@@ -189,6 +194,48 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
 - **한글 입력**: 1.11.0 변경 내역에 "Improve IME input handling for Hangul"이 있고, 조합 중 글자가 빠지는 이슈 #2352는 2026-09-22에 닫혔다는 보고가 있다. 열린 이슈로 본 보고도 있었다. 삼성 키보드로 직접 확인한다.
 - TUI 마우스 트래킹(이슈 #2351), Android 14+ 터치패드 두 손가락 스크롤(#2549), 폴더블 접기·펴기.
 - 지원하지 않는 것: SFTP는 없다. 앱에 Mosh가 있지만 Windows에는 `mosh-server`가 없어 이 구성에서는 쓸 수 없다(9절).
+- **(사용자 보고, 2026-11-29)** 한글 입력 지연이 심해 작업할 수 없었다. 그래서 Termux로 옮긴다(7.2절).
+
+### 7.2 Termux(Play 판) 설치와 설정
+
+2026-11-29 웹 조사로 정리했고 **아직 시험하지 않았다**. 사용자는 Play 스토어 판을 먼저 시험한다. 폰·태블릿마다 키를 따로 만든다(4절).
+
+**Play 판에 대해 알아 둘 것** (조사)
+
+- Play 판은 `termux-play-store` 저장소에서 따로 빌드하는 Android 11 이상용 실험 브랜치다. 패키지 이름은 F-Droid 판과 같은 `com.termux`다. 공식 README는 F-Droid 안정판보다 기능이 빠지고 버그가 있다고 적는다.
+- 업데이트: Play 판 최신은 `googleplay.2026.10.09`(2026-10-09)이고 2026년에도 꾸준히 나온다. F-Droid·GitHub 안정판은 `v0.118.3`(2025-05-22)이 마지막이다.
+- **판끼리 섞을 수 없다.** 서명이 달라 Play 판 위에 F-Droid 판을 덮어 깔 수 없다. 바꾸려면 지우고 새로 깐다. 이때 Termux 홈 폴더(키 포함)가 사라지므로 키를 새로 만들어 다시 등록하고 옛 키 줄은 지운다(10절).
+- Play 판에는 `termux-clipboard-get`·`termux-clipboard-set`, `termux-share`, `termux-storage-get` 등이 내장돼 Termux:API 앱이 필요 없다. 2026-01-07 판에서 외부 키보드의 언어 전환 키가 동작하게 고쳤다. `termux-wake-lock`이 Play 판에서 되는지는 확인하지 못했다.
+- Android 12 이상에서는 시스템이 백그라운드 프로세스를 죽여 Termux가 불안정할 수 있다고 README가 경고한다.
+
+**순서**
+
+1. **설치**: Play 스토어에서 `Termux`(`com.termux`)를 설치하고 연다.
+2. **패키지**: `pkg update && pkg upgrade` → `pkg install openssh`.
+3. **한글 먼저 시험**: 옮긴 이유가 한글이므로 키 작업 전에 로컬 프롬프트에서 한글을 쳐 본다(예: `echo 한글입력`). 글자가 Enter 전까지 안 보이거나 조합이 이상하면:
+
+   ```bash
+   mkdir -p ~/.termux
+   echo 'enforce-char-based-input = true' >> ~/.termux/termux.properties
+   termux-reload-settings      # 새 세션부터 적용된다
+   ```
+
+   이 설정은 "터치 키보드에 문제가 있을 때"용이고, 삼성 기기에서 Enter 전까지 글자가 안 보이는 경우를 위한 것이라는 설명이 있다. 자모가 나뉘는 문제에도 듣는지는 확인되지 않았다. 삼성 키보드와 Gboard를 비교해 본다.
+4. **키 만들기**: `ssh-keygen -t ed25519 -C "<기기>-termux"`(예: `phone-termux`, `tab-termux`). 암호문구를 건다.
+5. **공개키 보내기**: `termux-share ~/.ssh/id_ed25519.pub` → 공유 창에서 **Tailscale** → `desktop`. 안 되면 `termux-clipboard-set < ~/.ssh/id_ed25519.pub`으로 복사해 메모 앱에 붙여 공유한다. 줄 끝에 이름표(`-C` 값)가 있는지 데스크탑에서 확인한다.
+6. **데스크탑 등록**: 7.1절 4번 명령과 같다(관리자 PowerShell, `administrators_authorized_keys`). 받은 파일 이름만 바꾼다.
+7. **접속 설정**: Termux의 `~/.ssh/config`에 8절 예시처럼 `Host desktop`(`HostName desktop.<tailnet>.ts.net`, `User <user>`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`, `ServerAliveInterval 30`)을 적는다 → `ssh desktop`. 첫 접속의 지문은 8절대로 대조한다.
+8. **특수키**: `~/.termux/termux.properties`에 넣고 `termux-reload-settings`.
+
+   ```text
+   extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'], ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN']]
+   ```
+
+9. **백그라운드 유지**: Termux 알림의 **Acquire wakelock**, 배터리 설정에서 Termux와 Tailscale을 "제한 없음". 끊기면 데스크탑의 PowerShell도 끝난다(9절).
+
+Termux에서 아직 확인하지 않은 것(조사, 2026-11-29):
+- **원격 쪽 한글**: Termux → Windows OpenSSH → `cmd.exe`에서 Claude Code를 쓸 때 음절 사이에 `?` 같은 글자가 끼는 보고가 있다. `enforce-char-based-input`을 바꿔도 그대로였다고 한다. Termux가 아니라 원격 프로그램 쪽 문제일 수 있다. 이 구성의 기본 셸은 PowerShell이다(3절).
+- Play 판에서 `termux-wake-lock`이 되는지, `termux-share`로 `~/.ssh` 안의 파일을 공유할 수 있는지.
 
 다른 후보(ZestSSH, Termphin, Shellwave, SSHBorg 등)와 네 에이전트의 비교는 [안드로이드 SSH 앱 조사](../../../raw/web/261116-android-ssh-client-research/COMPARE.md)에 있다.
 

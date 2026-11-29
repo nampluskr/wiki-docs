@@ -228,6 +228,15 @@
 - 기존 내용과 다른 점: 없음. Termius 줄은 지우지 않고 옮긴 사정을 적었고, JuiceSSH 판단("설치하지 않는다")은 그대로다.
 - 상태: 완료. 커밋은 했고 push는 사용자 확인 대기.
 
+### 안드로이드 SSH 앱을 ConnectBot에서 Termux로 (2026-11-29)
+
+- 요청: 사용자가 ConnectBot의 한글 입력 지연이 심해 작업할 수 없어 Termux를 설치했다고 보고했다. 위키 내용으로 설정 순서를 답한 뒤 "termux 관련 내용을 웹검색해서 위키 업데이트 해 주세요. 안드로이드 앱스토어에서 설치한 버젼을 우선 테스트"라고 지시했다(계획 밖, 사용자 요청 작업).
+- 조치: 에이전트 기본 웹 검색으로 Termux 공식 README·릴리스, Play 판 저장소(`termux-play-store/termux-apps`) 릴리스, extra-keys·`enforce-char-based-input` 설명, Termux→Windows 한글 보고를 확인했다. `wiki/dev/web/ssh-tailscale-remote-terminal.md`의 7절 앱 표(ConnectBot 한글 지연, Termux Play 판 시험)를 고치고, 7.1절에 사용자 보고 한 줄을 넣고, 7.2절 "Termux(Play 판) 설치와 설정"을 새로 썼다. `sources`에 URL 5개(확인일 2026-11-29)를 넣고 `updated`를 고쳤다. raw에는 넣지 않았다(v0.1 D-4).
+- 결과: 위키 페이지 1개 갱신.
+- 검증: 기기에서 시험하지 않았다. 7.2절 전체를 "조사"로 표시했다. Play 판의 `termux-wake-lock`, `termux-share`로 `~/.ssh` 파일 공유, 한글 조합은 미확인으로 적었다.
+- 기존 내용과 다른 점: 7절 표의 Termux 줄 "Play 판은 실험판이라 F-Droid·GitHub 판을 쓴다"를, 공식 README의 권고는 남기고 사용자가 Play 판부터 시험한다는 내용으로 바꿨다(사용자 지시). ConnectBot "지금 쓰는 앱"은 사용자 보고에 따라 Termux로 옮긴다고 고쳤다.
+- 상태: 완료. 커밋은 했고 push는 사용자 확인 대기.
+
 ## 버전 종료
 
 - 사용자 종료 판단: 종료 (2026-11-01). 사용자 지시 "모든 과정을 종료하고 v0.2 마무리". Phase 4 최종 판정 R-1~R-9 충족.
