@@ -8,6 +8,8 @@ sources:
   - https://github.com/termux/termux-app/releases (2026-11-29)
   - https://github.com/termux-play-store/termux-apps/releases (2026-11-29)
   - https://mobile-coding-hub.github.io/termux/customisation/extra_keys (2026-11-29)
+  - https://newreleases.io/project/github/termux/termux-app/release/v0.35 (2026-11-29)
+  - https://github.com/termux/termux-app/issues/1539 (2026-11-29)
   - https://claudeissues.com/issue/77009-korean-hangul-ime-composition-inserts-stray-characters-e-g-across-cli-tui-and-ag (2026-11-29)
 updated: 2026-11-29
 tags: [ssh, openssh, tailscale, windows, android, remote]
@@ -150,7 +152,7 @@ Restart-Service sshd
 | --- | --- | --- |
 | ConnectBot | 무료, 인앱 결제 없음, 오픈소스(Apache-2.0) | 2026-11-16 태블릿에서 접속 확인. 2026-11-29 사용자 보고로 **한글 입력 지연이 심해 작업할 수 없어** Termux로 옮긴다. Termius와 같은 흐름(앱에서 Ed25519 생성 → 공개키 공유) |
 | Termius | Starter 무료(동기화는 Pro) | 2026-11 사용자의 무료 사용 기간이 끝나 ConnectBot으로 옮겼다. Starter 플랜 자체는 가격 페이지에 남아 있다(조사, 2026-11-16) |
-| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. 공식 README는 Play 판을 실험판으로 두고 F-Droid·GitHub 판을 안정판으로 권한다. 2026-11-29 사용자가 ConnectBot에서 옮겼다. **지금 쓰는 앱**(Play 판, 태블릿에서 접속 확인, 7.2절) |
+| Termux | 무료, 오픈소스(GPLv3) | 명령행에 익숙한 사람. `pkg install openssh` 후 PC와 같은 `ssh-keygen`·`~/.ssh/config`. 공식 README는 Play 판을 실험판으로 두고 F-Droid·GitHub 판을 안정판으로 권한다. 2026-11-29 사용자가 ConnectBot에서 옮겼다. Play 판으로 태블릿에서 접속 확인. **블루투스 외장 키보드로는 한글이 안 된다**(화면 키보드만 됨, 7.2절) |
 
 JuiceSSH는 Play 스토어에서 2025-12-11 내려갔고 마지막 릴리스가 2021-02라 쓰지 않는다(조사, 2026-11-16). 앱 메뉴 이름·키 형식은 버전마다 다르니 직접 확인한다.
 
@@ -212,7 +214,7 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
 
 1. **설치**: Play 스토어에서 `Termux`(`com.termux`)를 설치하고 연다.
 2. **패키지**: `pkg update && pkg upgrade` → `pkg install openssh`.
-3. **한글 먼저 시험** **(확인됨, 2026-11-29 사용자 보고: Play 판에서 한글 입력이 잘 된다. 아래 설정은 넣지 않았다)**: 옮긴 이유가 한글이므로 키 작업 전에 로컬 프롬프트에서 한글을 쳐 본다(예: `echo 한글입력`). 글자가 Enter 전까지 안 보이거나 조합이 이상하면:
+3. **한글 먼저 시험** **(확인됨, 2026-11-29 사용자 보고: 화면 키보드로는 한글이 잘 된다. 블루투스 외장 키보드로는 한글로 바꿔 쳐도 영어로 들어간다 — 아래 "외장 키보드 한글" 참고)**: 옮긴 이유가 한글이므로 키 작업 전에 로컬 프롬프트에서 한글을 쳐 본다(예: `echo 한글입력`). 글자가 Enter 전까지 안 보이거나 조합이 이상하면:
 
    ```bash
    mkdir -p ~/.termux
@@ -242,6 +244,14 @@ ConnectBot에서 아직 확인하지 않은 것(조사, 2026-11-16):
    ```
 
 9. **백그라운드 유지**: Termux 알림의 **Acquire wakelock**, 배터리 설정에서 Termux와 Tailscale을 "제한 없음". 끊기면 데스크탑의 PowerShell도 끝난다(9절).
+
+**외장 키보드 한글: 안 된다** **(확인됨, 2026-11-29 태블릿, 삼성 키보드)**
+
+- 블루투스 키보드로 한글 자판으로 바꿔 쳐도 Termux에는 영문 키 값이 들어간다(로컬 프롬프트, SSH 접속 뒤 원격 Windows PowerShell·`pwsh`·herdr 모두 같음). 같은 키보드로 메모 앱에서는 한글이 된다. 그래서 원인은 Termux 쪽이다.
+- `enforce-char-based-input = true`를 넣고 Termux를 완전히 다시 열어도 그대로였다. 되돌렸다(`sed -i '/enforce-char-based-input/d' ~/.termux/termux.properties`).
+- 결론(사용자): **Termux에서는 화면 키보드로만 한글을 친다. 블루투스 키보드로는 한글이 안 된다.**
+- 시험하지 않은 우회(조사): 특수키 줄을 왼쪽으로 밀면 나오는 글자 입력칸(v0.35 릴리스 노트)은 보통 입력칸이라 외장 키보드 한글이 될 수도 있다. F-Droid 판은 키 처리가 다른지 확인하지 않았다.
+- 참고: herdr에서 빠져나오기는 `Ctrl+b` → `q`(분리, 세션은 계속 돈다). Termux에서 Ctrl은 특수키 줄의 CTRL이나 볼륨 아래 버튼. SSH가 멈췄을 때는 Enter → `~` → `.`.
 
 Termux에서 아직 확인하지 않은 것(조사, 2026-11-29):
 - **원격 쪽 한글**: Termux → Windows OpenSSH → `cmd.exe`에서 Claude Code를 쓸 때 음절 사이에 `?` 같은 글자가 끼는 보고가 있다. `enforce-char-based-input`을 바꿔도 그대로였다고 한다. Termux가 아니라 원격 프로그램 쪽 문제일 수 있다. 이 구성의 기본 셸은 PowerShell이다(3절).
